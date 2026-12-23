@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: MIT
+
+if SHIELD_NICE_VIEW_LIVE
+
+config ZMK_DISPLAY
+    default y
+
+config LS0XX_VCOM_THREAD_PRIO
+    int
+    default 11
+
+config LV_Z_VDB_SIZE
+    int
+    default 100
+
+config LV_DPI_DEF
+    int
+    default 161
+
+config LV_Z_BITS_PER_PIXEL
+    int
+    default 1
+
+choice LV_COLOR_DEPTH
+    default LV_COLOR_DEPTH_1
+endchoice
+
+# Draw on a separate low priority thread so key presses always go first
+choice ZMK_DISPLAY_WORK_QUEUE
+    default ZMK_DISPLAY_WORK_QUEUE_DEDICATED
+endchoice
+
+choice ZMK_DISPLAY_STATUS_SCREEN
+    default ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+endchoice
+
+config LV_Z_MEM_POOL_SIZE
+    default 4096 if ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+
+config ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    imply NICE_VIEW_LIVE_SCREEN
+
+config NICE_VIEW_LIVE_SCREEN
+    bool "Live dashboard (left) and typing mountains (right)"
+    select LV_FONT_UNSCII_8
+    select LV_USE_IMG
+
+if ZMK_SPLIT_ROLE_CENTRAL
+
+config NICE_VIEW_LIVE_SCREEN
+    select ZMK_WPM
+
+# Lets the left screen show the right half's battery
+config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
+    default y
+
+endif # ZMK_SPLIT_ROLE_CENTRAL
+
+endif # SHIELD_NICE_VIEW_LIVE
