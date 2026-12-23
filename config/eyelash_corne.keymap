@@ -57,6 +57,7 @@
         softoff {
             bindings = <&soft_off>;
             key-positions = <1 15 29>;
+            require-prior-idle-ms = <150>;
         };
 
         // Q + W = Esc, base layer only so 1+2 and F1+F2 are unaffected
@@ -64,6 +65,8 @@
             bindings = <&kp ESCAPE>;
             key-positions = <1 2>;
             timeout-ms = <50>;
+            // Skip the combo wait while typing, so Q and W are not delayed
+            require-prior-idle-ms = <150>;
             layers = <0>;
         };
     };
