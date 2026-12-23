@@ -9,10 +9,14 @@
 #define STRIDE (GFX_H / 8)
 #define PIXELS_SIZE (STRIDE * GFX_W)
 
-/* LVGL 1-bit indexed image: two palette colours, then the pixels */
+/*
+ * LVGL 1-bit indexed image: two palette colours, then the pixels.
+ * The colours are swapped because Zephyr's LVGL driver inverts them for this
+ * panel: LVGL white comes out black. In our pixels, 1 is white on the glass.
+ */
 static uint8_t image[PALETTE_SIZE + PIXELS_SIZE] = {
-    0x00, 0x00, 0x00, 0xff, /* 0: black */
-    0xff, 0xff, 0xff, 0xff, /* 1: white */
+    0xff, 0xff, 0xff, 0xff, /* 0: black on the panel */
+    0x00, 0x00, 0x00, 0xff, /* 1: white on the panel */
 };
 static uint8_t back[PIXELS_SIZE];
 
