@@ -99,7 +99,7 @@ layers:
   - {t: '''', s: '"'}
   - '"'
   SYMBOL:
-  - {t: '$$mdi:transfer$$', type: trans}
+  - '&layer_map'
   - F1
   - F2
   - F3
