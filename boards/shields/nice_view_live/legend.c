@@ -163,6 +163,7 @@ enum legend_kind legend_for(const struct zmk_behavior_binding *binding, char tex
     } fixed[] = {
         {"sysreset", "RST"}, {"bootload", "BLD"},  {"studio_unlock", "STU"},
         {"z_so_off", "OFF"}, {"caps_word", "CW"}, {"key_repeat", "REP"},
+        {"layer_map", "MAP"},
     };
 
     text[0] = '\0';

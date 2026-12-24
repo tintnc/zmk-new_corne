@@ -3,6 +3,7 @@ if(CONFIG_ZMK_DISPLAY AND CONFIG_NICE_VIEW_LIVE_SCREEN)
   zephyr_library_sources(gfx.c)
 
   if(NOT CONFIG_ZMK_SPLIT OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+    zephyr_library_sources(layer_map.c)
     zephyr_library_sources(dashboard.c)
     zephyr_library_sources(legend.c)
   else()

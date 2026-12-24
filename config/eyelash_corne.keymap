@@ -35,6 +35,13 @@
             #binding-cells = <0>;
             bindings = <&kp LEFT_SHIFT>, <&kp CAPS>;
         };
+
+        // Turns the key map on the left screen on or off
+        layer_map: layer_map {
+            compatible = "zmk,behavior-layer-map-toggle";
+            display-name = "Layer Map On/Off";
+            #binding-cells = <0>;
+        };
     };
 
     rgb_encoder: rgb_encoder {
@@ -101,7 +108,7 @@
         raise_layer {
             display-name = "SYMBOL";
             bindings = <
-&trans    &kp F1   &kp F2   &kp F3  &kp F4  &kp F5                       &bt BT_NXT              &kp PAGE_UP    &kp HOME  &trans  &trans  &kp PRINTSCREEN  &kp DELETE
+&layer_map  &kp F1  &kp F2  &kp F3  &kp F4  &kp F5                      &bt BT_NXT              &kp PAGE_UP    &kp HOME  &trans  &trans  &kp PRINTSCREEN  &kp DELETE
 &kp CAPS  &kp F6   &kp F7   &kp F8  &kp F9  &kp F10          &bt BT_PRV  &trans      &bt BT_NXT  &kp PAGE_DOWN  &kp END   &trans  &trans  &trans           &kp INSERT
 &trans    &kp F11  &kp F12  &trans  &trans  &trans   &trans              &bt BT_PRV              &trans         &trans    &trans  &trans  &trans           &trans
                             &trans  &trans  &trans                                               &trans         &trans    &trans

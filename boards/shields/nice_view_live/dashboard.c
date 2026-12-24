@@ -1,5 +1,6 @@
 /*
- * Left half: status dashboard on the base layer, key map while another layer is active.
+ * Left half: status dashboard on the base layer, key map while another layer is active
+ * (unless the layer map is turned off).
  *
  * SPDX-License-Identifier: MIT
  */
@@ -29,6 +30,7 @@
 #include <zmk/keys.h>
 #include <zmk/usb.h>
 
+#include "layer_map.h"
 #include "gfx.h"
 #include "legend.h"
 
@@ -130,6 +132,17 @@ static void draw_connection(void) {
     gfx_rect(0, 118, GFX_W, 1, BLACK);
 }
 
+static void draw_switch(int y, const char *name, bool on) {
+    gfx_tiny(3, y, name, BLACK, 1);
+    if (on) {
+        gfx_rect(52, y - 1, 13, 7, BLACK);
+        gfx_rect(59, y + 1, 4, 3, WHITE);
+    } else {
+        gfx_box(52, y - 1, 13, 7, BLACK);
+        gfx_rect(54, y + 1, 4, 3, BLACK);
+    }
+}
+
 static void draw_dashboard(const char *layer_name) {
     char name[9];
     const zmk_mod_flags_t held = zmk_hid_get_explicit_mods();
@@ -142,12 +155,14 @@ static void draw_dashboard(const char *layer_name) {
     for (int i = 0; i < ARRAY_SIZE(mods); i++) {
         const bool on = held & mods[i].mask;
         if (on) {
-            gfx_rect(i * 17, 125, 17, 11, BLACK);
+            gfx_rect(i * 17, 122, 17, 11, BLACK);
         } else {
-            gfx_box(i * 17, 125, 17, 11, BLACK);
+            gfx_box(i * 17, 122, 17, 11, BLACK);
         }
-        gfx_tiny(i * 17 + 3, 128, mods[i].name, on, 1);
+        gfx_tiny(i * 17 + 3, 125, mods[i].name, on, 1);
     }
+
+    draw_switch(137, "LAYER MAP", layer_map_enabled());
 
     snprintf(name, sizeof(name), "%s", layer_name);
     gfx_rect(0, 145, GFX_W, 15, BLACK);
@@ -274,7 +289,7 @@ static void redraw(struct k_work *work) {
     }
 
     gfx_clear(WHITE);
-    if (index == 0) {
+    if (index == 0 || !layer_map_enabled()) {
         draw_dashboard(name);
     } else {
         draw_key_map(layer, index, name);
@@ -283,6 +298,12 @@ static void redraw(struct k_work *work) {
 }
 
 static K_WORK_DELAYABLE_DEFINE(redraw_work, redraw);
+
+void dashboard_refresh(void) {
+    if (ready) {
+        k_work_schedule_for_queue(zmk_display_work_q(), &redraw_work, REDRAW_DELAY);
+    }
+}
 
 /* Runs with the key events, so it only stores a value and schedules the drawing */
 static int dashboard_listener(const zmk_event_t *eh) {

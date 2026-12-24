@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+
+description: Turns the key map on the left nice_view_live screen on or off
+
+compatible: "zmk,behavior-layer-map-toggle"
+
+include: zero_param.yaml
