@@ -27,9 +27,9 @@
 #define WHITE true
 
 #define LINE_SECONDS 3
-#define LINES 20
+#define LINES 19
 #define LINE_GAP 6
-#define FIRST_LINE_Y 28
+#define FIRST_LINE_Y 34
 #define MARGIN 3
 #define WIDTH (GFX_W - 2 * MARGIN)
 #define MAX_HEIGHT 22
@@ -111,6 +111,18 @@ static bool usb_powered(void) {
 #endif
 }
 
+/* Same place and size as the battery on the left screen */
+static void draw_battery(void) {
+    const int level = MIN(zmk_battery_state_of_charge(), 100);
+    char text[5];
+
+    gfx_tiny(2, 3, "R", WHITE, 1);
+    gfx_box(8, 2, 42, 7, WHITE);
+    gfx_rect(10, 4, 38 * level / 100, 3, WHITE);
+    snprintf(text, sizeof(text), "%d%s", level, usb_powered() && level < 100 ? "+" : "");
+    gfx_tiny(52, 3, text, WHITE, 1);
+}
+
 static void draw(void) {
     char text[12];
     int rate = 0;
@@ -142,12 +154,9 @@ static void draw(void) {
     } else {
         snprintf(text, sizeof(text), "%d KPM", rate);
     }
-    gfx_tiny(2, 152, text, WHITE, 1);
+    gfx_tiny_center(152, text, WHITE, 1);
 
-    const int battery = zmk_battery_state_of_charge();
-    snprintf(text, sizeof(text), "R%d%s", battery,
-             usb_powered() && battery < 100 ? "+" : "");
-    gfx_tiny(GFX_W - 2 - gfx_tiny_width(text, 1), 152, text, WHITE, 1);
+    draw_battery();
     gfx_flush();
 }
 

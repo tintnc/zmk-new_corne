@@ -50,10 +50,6 @@ if ZMK_SPLIT_ROLE_CENTRAL
 config NICE_VIEW_LIVE_SCREEN
     select ZMK_WPM
 
-# Lets the left screen show the right half's battery
-config ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
-    default y
-
 endif # ZMK_SPLIT_ROLE_CENTRAL
 
 endif # SHIELD_NICE_VIEW_LIVE

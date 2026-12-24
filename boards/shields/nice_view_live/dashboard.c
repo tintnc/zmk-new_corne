@@ -34,8 +34,9 @@
 #include "gfx.h"
 #include "legend.h"
 
-#define BLACK false
-#define WHITE true
+/* Light on dark, like the right screen */
+#define PAPER false
+#define INK true
 
 #define WPM_HISTORY 10
 #define PROFILES 5
@@ -47,7 +48,6 @@
 
 static uint8_t wpm_history[WPM_HISTORY];
 static atomic_t wpm_pending = ATOMIC_INIT(-1);
-static atomic_t right_battery = ATOMIC_INIT(0); /* 0: not known yet, or disconnected */
 static bool ready;
 
 static const struct {
@@ -74,13 +74,13 @@ static bool usb_powered(void) {
 static void draw_battery(int y, const char *side, int level, bool charging) {
     char text[5] = "--";
 
-    gfx_tiny(2, y + 1, side, BLACK, 1);
-    gfx_box(8, y, 42, 7, BLACK);
-    gfx_rect(10, y + 2, 38 * MIN(level, 100) / 100, 3, BLACK);
+    gfx_tiny(2, y + 1, side, INK, 1);
+    gfx_box(8, y, 42, 7, INK);
+    gfx_rect(10, y + 2, 38 * MIN(level, 100) / 100, 3, INK);
     if (level > 0) {
         snprintf(text, sizeof(text), "%d%s", MIN(level, 100), charging && level < 100 ? "+" : "");
     }
-    gfx_tiny(52, y + 1, text, BLACK, 1);
+    gfx_tiny(52, y + 1, text, INK, 1);
 }
 
 static void draw_wpm(void) {
@@ -88,15 +88,15 @@ static void draw_wpm(void) {
     int max = 40; /* keeps slow typing from filling the whole graph */
 
     snprintf(text, sizeof(text), "%d", wpm_history[WPM_HISTORY - 1]);
-    gfx_tiny_center(26, text, BLACK, strlen(text) > 2 ? 5 : 6);
-    gfx_tiny_center(60, "WPM", BLACK, 1);
+    gfx_tiny_center(17, text, INK, strlen(text) > 2 ? 5 : 6);
+    gfx_tiny_center(51, "WPM", INK, 1);
 
     for (int i = 0; i < WPM_HISTORY; i++) {
         max = MAX(max, wpm_history[i]);
     }
     for (int i = 0; i < WPM_HISTORY; i++) {
-        const int h = MAX(1, wpm_history[i] * 18 / max);
-        gfx_rect(4 + i * 6, 88 - h, 5, h, BLACK);
+        const int h = MAX(1, wpm_history[i] * 27 / max);
+        gfx_rect(4 + i * 6, 88 - h, 5, h, INK);
     }
 }
 
@@ -112,34 +112,34 @@ static void draw_connection(void) {
                  : zmk_ble_active_profile_is_connected() ? "LINKED"
                                                          : "SEARCHING");
     }
-    gfx_rect(0, 92, GFX_W, 1, BLACK);
-    gfx_tiny_center(96, text, BLACK, 1);
+    gfx_rect(0, 92, GFX_W, 1, INK);
+    gfx_tiny_center(96, text, INK, 1);
 
     for (int i = 0; i < MIN(PROFILES, ZMK_BLE_PROFILE_COUNT); i++) {
         const int x = 2 + i * 13;
         const char number[2] = {'1' + i, '\0'};
 
         if (i == active) {
-            gfx_rect(x, 104, 12, 11, BLACK);
-            gfx_tiny(x + 5, 107, number, WHITE, 1);
+            gfx_rect(x, 104, 12, 11, INK);
+            gfx_tiny(x + 5, 107, number, PAPER, 1);
         } else if (!zmk_ble_profile_is_open(i)) {
-            gfx_box(x, 104, 12, 11, BLACK);
-            gfx_tiny(x + 5, 107, number, BLACK, 1);
+            gfx_box(x, 104, 12, 11, INK);
+            gfx_tiny(x + 5, 107, number, INK, 1);
         } else {
-            gfx_pixel(x + 6, 109, BLACK);
+            gfx_pixel(x + 6, 109, INK);
         }
     }
-    gfx_rect(0, 118, GFX_W, 1, BLACK);
+    gfx_rect(0, 118, GFX_W, 1, INK);
 }
 
 static void draw_switch(int y, const char *name, bool on) {
-    gfx_tiny(3, y, name, BLACK, 1);
+    gfx_tiny(3, y, name, INK, 1);
     if (on) {
-        gfx_rect(52, y - 1, 13, 7, BLACK);
-        gfx_rect(59, y + 1, 4, 3, WHITE);
+        gfx_rect(52, y - 1, 13, 7, INK);
+        gfx_rect(59, y + 1, 4, 3, PAPER);
     } else {
-        gfx_box(52, y - 1, 13, 7, BLACK);
-        gfx_rect(54, y + 1, 4, 3, BLACK);
+        gfx_box(52, y - 1, 13, 7, INK);
+        gfx_rect(54, y + 1, 4, 3, INK);
     }
 }
 
@@ -148,25 +148,24 @@ static void draw_dashboard(const char *layer_name) {
     const zmk_mod_flags_t held = zmk_hid_get_explicit_mods();
 
     draw_battery(2, "L", zmk_battery_state_of_charge(), usb_powered());
-    draw_battery(12, "R", atomic_get(&right_battery), false);
     draw_wpm();
     draw_connection();
 
     for (int i = 0; i < ARRAY_SIZE(mods); i++) {
         const bool on = held & mods[i].mask;
         if (on) {
-            gfx_rect(i * 17, 122, 17, 11, BLACK);
+            gfx_rect(i * 17, 122, 17, 11, INK);
         } else {
-            gfx_box(i * 17, 122, 17, 11, BLACK);
+            gfx_box(i * 17, 122, 17, 11, INK);
         }
-        gfx_tiny(i * 17 + 3, 125, mods[i].name, on, 1);
+        gfx_tiny(i * 17 + 3, 125, mods[i].name, on ? PAPER : INK, 1);
     }
 
     draw_switch(137, "LAYER MAP", layer_map_enabled());
 
     snprintf(name, sizeof(name), "%s", layer_name);
-    gfx_rect(0, 145, GFX_W, 15, BLACK);
-    gfx_text((GFX_W - (int)strlen(name) * 8) / 2, 149, name, WHITE);
+    gfx_rect(0, 145, GFX_W, 15, INK);
+    gfx_text((GFX_W - (int)strlen(name) * 8) / 2, 149, name, PAPER);
 }
 
 static void draw_arrow(int x, int y, enum legend_kind kind) {
@@ -174,16 +173,16 @@ static void draw_arrow(int x, int y, enum legend_kind kind) {
         for (int j = -i; j <= i; j++) {
             switch (kind) {
             case LEGEND_UP:
-                gfx_pixel(x + 5 + j, y + 4 + i, BLACK);
+                gfx_pixel(x + 5 + j, y + 4 + i, INK);
                 break;
             case LEGEND_DOWN:
-                gfx_pixel(x + 5 + j, y + 7 - i, BLACK);
+                gfx_pixel(x + 5 + j, y + 7 - i, INK);
                 break;
             case LEGEND_LEFT:
-                gfx_pixel(x + 3 + i, y + 6 + j, BLACK);
+                gfx_pixel(x + 3 + i, y + 6 + j, INK);
                 break;
             default:
-                gfx_pixel(x + 6 - i, y + 6 + j, BLACK);
+                gfx_pixel(x + 6 - i, y + 6 + j, INK);
                 break;
             }
         }
@@ -219,14 +218,14 @@ static void draw_key_row(zmk_keymap_layer_id_t layer, int row) {
         case LEGEND_EMPTY:
             break;
         case LEGEND_TRANSPARENT:
-            gfx_pixel(x + 5, y + 6, BLACK);
+            gfx_pixel(x + 5, y + 6, INK);
             break;
         case LEGEND_TEXT:
             if (strlen(text[i]) == 1) {
-                gfx_text(x + 2, y + 2, text[i], BLACK);
+                gfx_text(x + 2, y + 2, text[i], INK);
             } else {
                 gfx_tiny(x + (11 - gfx_tiny_width(text[i], 1)) / 2,
-                         y + (stagger ? 1 + 6 * (column % 2) : 4), text[i], BLACK, 1);
+                         y + (stagger ? 1 + 6 * (column % 2) : 4), text[i], INK, 1);
             }
             break;
         default:
@@ -238,38 +237,33 @@ static void draw_key_row(zmk_keymap_layer_id_t layer, int row) {
 
 static void draw_key_map(zmk_keymap_layer_id_t layer, int index, const char *layer_name) {
     const zmk_mod_flags_t held = zmk_hid_get_explicit_mods();
-    const int right = atomic_get(&right_battery);
     char text[8];
 
-    gfx_rect(0, 0, GFX_W, 13, BLACK);
+    gfx_rect(0, 0, GFX_W, 13, INK);
     snprintf(text, sizeof(text), "%d", index);
-    gfx_text(3, 3, text, WHITE);
+    gfx_text(3, 3, text, PAPER);
     snprintf(text, 7, "%s", layer_name);
-    gfx_text(GFX_W - 3 - (int)strlen(text) * 8, 3, text, WHITE);
+    gfx_text(GFX_W - 3 - (int)strlen(text) * 8, 3, text, PAPER);
 
     for (int row = 0; row < ARRAY_SIZE(key_rows); row++) {
         draw_key_row(layer, row);
     }
     for (int x = 0; x < GFX_W; x += 3) {
-        gfx_pixel(x, 78, BLACK);
+        gfx_pixel(x, 78, INK);
     }
 
-    gfx_rect(0, 143, GFX_W, 1, BLACK);
+    gfx_rect(0, 143, GFX_W, 1, INK);
     if (on_usb()) {
         snprintf(text, sizeof(text), "USB");
     } else {
         snprintf(text, sizeof(text), "BT%d", zmk_ble_active_profile_index() + 1);
     }
-    gfx_tiny(1, 150, text, BLACK, 1);
+    gfx_tiny(1, 150, text, INK, 1);
     snprintf(text, sizeof(text), "L%d", zmk_battery_state_of_charge());
-    gfx_tiny(17, 150, text, BLACK, 1);
-    if (right > 0) {
-        snprintf(text, sizeof(text), "R%d", right);
-        gfx_tiny(34, 150, text, BLACK, 1);
-    }
+    gfx_tiny(17, 150, text, INK, 1);
     for (int i = 0; i < ARRAY_SIZE(mods); i++) {
         if (held & mods[i].mask) {
-            gfx_tiny(52 + i * 4, 150, mods[i].letter, BLACK, 1);
+            gfx_tiny(52 + i * 4, 150, mods[i].letter, INK, 1);
         }
     }
 }
@@ -288,7 +282,7 @@ static void redraw(struct k_work *work) {
         name = "";
     }
 
-    gfx_clear(WHITE);
+    gfx_clear(PAPER);
     if (index == 0 || !layer_map_enabled()) {
         draw_dashboard(name);
     } else {
@@ -312,11 +306,6 @@ static int dashboard_listener(const zmk_event_t *eh) {
         return ZMK_EV_EVENT_BUBBLE;
     }
 
-    const struct zmk_peripheral_battery_state_changed *right =
-        as_zmk_peripheral_battery_state_changed(eh);
-    if (right != NULL) {
-        atomic_set(&right_battery, right->state_of_charge);
-    }
     const struct zmk_wpm_state_changed *wpm = as_zmk_wpm_state_changed(eh);
     if (wpm != NULL) {
         atomic_set(&wpm_pending, wpm->state);
@@ -338,7 +327,6 @@ ZMK_SUBSCRIPTION(live_dashboard, zmk_layer_state_changed);
 ZMK_SUBSCRIPTION(live_dashboard, zmk_keycode_state_changed);
 ZMK_SUBSCRIPTION(live_dashboard, zmk_wpm_state_changed);
 ZMK_SUBSCRIPTION(live_dashboard, zmk_battery_state_changed);
-ZMK_SUBSCRIPTION(live_dashboard, zmk_peripheral_battery_state_changed);
 ZMK_SUBSCRIPTION(live_dashboard, zmk_endpoint_changed);
 ZMK_SUBSCRIPTION(live_dashboard, zmk_ble_active_profile_changed);
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK)
